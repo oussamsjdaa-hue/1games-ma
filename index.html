@@ -1,1 +1,127 @@
-Title	Assignees	Status	Linked pull requests	Sub-issues progress
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1GAMES</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0b0f1a;color:#fff}
+header{background:#121a2e;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:900;color:#00e676}
+.logo span{color:#ff1744}
+.balance{background:#1e2a47;padding:8px 15px;border-radius:20px;font-weight:bold}
+nav{display:flex;gap:10px;padding:15px}
+nav button{flex:1;padding:12px;border:0;border-radius:12px;background:#1e2a47;color:#fff;font-weight:bold;cursor:pointer}
+nav button.active{background:#00e676;color:#000}
+.game{margin:15px;background:#121a2e;border-radius:20px;padding:20px;text-align:center}
+.multi{font-size:60px;font-weight:900;color:#00e676;margin:20px 0}
+.plane{font-size:50px;transition:.1s}
+input{width:100%;padding:14px;border-radius:12px;border:0;margin:10px 0;font-size:18px;text-align:center}
+.bet{width:100%;padding:16px;border:0;border-radius:12px;background:#00e676;font-size:20px;font-weight:900;cursor:pointer}
+.cash{background:#ff9100}
+.history{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:15px}
+.history span{background:#1e2a47;padding:6px 10px;border-radius:20px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">1<span>GAMES</span></div>
+  <div class="balance">💰 <span id="bal">1000</span> MAD</div>
+</header>
+
+<nav>
+  <button class="active" onclick="show('aviator',this)">✈️ Aviator</button>
+  <button onclick="show('bus',this)">🚌 Bus</button>
+</nav>
+
+<div id="aviator" class="game">
+  <div class="plane" id="plane">✈️</div>
+  <div class="multi" id="multi">1.00x</div>
+  <input id="amount" type="number" value="10" placeholder="المبلغ">
+  <button class="bet" id="betBtn" onclick="play()">راهن</button>
+  <div class="history" id="history"></div>
+</div>
+
+<div id="bus" class="game" style="display:none">
+  <div style="font-size:60px">🚌</div>
+  <div class="multi" id="busMulti">1.00x</div>
+  <input id="busAmount" type="number" value="10">
+  <button class="bet" onclick="playBus()">راهن على الباص</button>
+</div>
+
+<script>
+let balance = 1000;
+let playing = false;
+let current = 1;
+let crash = 0;
+let timer;
+
+function updateBal(){
+  document.getElementById('bal').innerText = balance.toFixed(2);
+}
+function show(id,btn){
+  document.getElementById('aviator').style.display = id=='aviator'?'block':'none';
+  document.getElementById('bus').style.display = id=='bus'?'block':'none';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function play(){
+  let btn = document.getElementById('betBtn');
+  let amount = parseFloat(document.getElementById('amount').value);
+
+  if(!playing){
+    if(amount > balance) return alert('الرصيد ما كافيش');
+    balance -= amount; updateBal();
+    playing = true; current = 1;
+    crash = (Math.random()*5+1).toFixed(2);
+    btn.innerText = 'اسحب الربح';
+    btn.classList.add('cash');
+
+    timer = setInterval(()=>{
+      current += 0.01;
+      document.getElementById('multi').innerText = current.toFixed(2)+'x';
+      document.getElementById('plane').style.transform =
+        `translate(${current*20}px,-${current*10}px) rotate(-10deg)`;
+
+      if(current >= crash){
+        clearInterval(timer);
+        playing = false;
+        document.getElementById('multi').innerText = '💥 '+crash+'x';
+        document.getElementById('multi').style.color = '#ff1744';
+        btn.innerText = 'راهن'; btn.classList.remove('cash');
+        addHistory(crash);
+        setTimeout(()=>document.getElementById('multi').style.color='#00e676',1000);
+      }
+    },50);
+
+  } else {
+    clearInterval(timer);
+    let win = amount * current;
+    balance += win; updateBal();
+    playing = false;
+    alert('ربحتي '+win.toFixed(2)+' MAD');
+    btn.innerText = 'راهن'; btn.classList.remove('cash');
+    addHistory(current.toFixed(2));
+  }
+}
+function addHistory(x){
+  let s=document.createElement('span');
+  s.innerText=x+'x';
+  document.getElementById('history').prepend(s);
+}
+function playBus(){
+  let amount=parseFloat(document.getElementById('busAmount').value);
+  if(amount>balance) return alert('الرصيد ما كافيش');
+  balance-=amount;
+  let m=(Math.random()*4+1);
+  document.getElementById('busMulti').innerText=m.toFixed(2)+'x';
+  if(m>2){ balance+=amount*m; alert('ربحتي '+(amount*m).toFixed(2)); }
+  else alert('خسرتي');
+  updateBal();
+}
+updateBal();
+</script>
+</body>
+</html>
