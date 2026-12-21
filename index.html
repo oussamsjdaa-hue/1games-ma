@@ -2,126 +2,496 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1GAMES</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#0b0f1a;color:#fff}
-header{background:#121a2e;padding:15px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;font-weight:900;color:#00e676}
-.logo span{color:#ff1744}
-.balance{background:#1e2a47;padding:8px 15px;border-radius:20px;font-weight:bold}
-nav{display:flex;gap:10px;padding:15px}
-nav button{flex:1;padding:12px;border:0;border-radius:12px;background:#1e2a47;color:#fff;font-weight:bold;cursor:pointer}
-nav button.active{background:#00e676;color:#000}
-.game{margin:15px;background:#121a2e;border-radius:20px;padding:20px;text-align:center}
-.multi{font-size:60px;font-weight:900;color:#00e676;margin:20px 0}
-.plane{font-size:50px;transition:.1s}
-input{width:100%;padding:14px;border-radius:12px;border:0;margin:10px 0;font-size:18px;text-align:center}
-.bet{width:100%;padding:16px;border:0;border-radius:12px;background:#00e676;font-size:20px;font-weight:900;cursor:pointer}
-.cash{background:#ff9100}
-.history{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:15px}
-.history span{background:#1e2a47;padding:6px 10px;border-radius:20px}
+body {
+  margin: 0;
+  background: #0b1020;
+  color: white;
+  font-family: Arial;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  background: #121a33;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.logo span {
+  color: #ff1744;
+}
+
+button {
+  background: #00c853;
+  color: white;
+  border: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border-radius: 10px;
+  background: #0f1730;
+  color: white;
+  border: 1px solid #334;
+  box-sizing: border-box;
+}
+
+.card {
+  background: #141d3a;
+  margin: 14px;
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.game {
+  background: #1b2a5e;
+  padding: 22px;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none;
+}
+
+#menu {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 78%;
+  background: #101936;
+  z-index: 9;
+  padding: 20px;
+  transform: translateX(-105%);
+  transition: 0.3s;
+}
+
+#menu.open {
+  transform: none;
+}
+
+#menu button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.age {
+  position: fixed;
+  bottom: 8px;
+  left: 8px;
+  border: 2px solid red;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  background: black;
+}
 </style>
 </head>
+
 <body>
 
+<div id="menu">
+  <h2>القائمة</h2>
+  <button onclick="show('profile')">الملف الشخصي</button>
+  <button onclick="show('settings')">الإعدادات</button>
+  <button onclick="show('support')">خدمة العملاء</button>
+  <button onclick="auth.signOut()">تسجيل الخروج</button>
+  <button onclick="menu.classList.remove('open')">إغلاق</button>
+</div>
+
 <header>
+  <button onclick="menu.classList.add('open')">☰</button>
   <div class="logo">1<span>GAMES</span></div>
-  <div class="balance">💰 <span id="bal">1000</span> MAD</div>
+  <div id="bal">0 MAD</div>
 </header>
 
-<nav>
-  <button class="active" onclick="show('aviator',this)">✈️ Aviator</button>
-  <button onclick="show('bus',this)">🚌 Bus</button>
-</nav>
+<section id="home" class="card">
+  <h2>الألعاب</h2>
 
-<div id="aviator" class="game">
-  <div class="plane" id="plane">✈️</div>
-  <div class="multi" id="multi">1.00x</div>
-  <input id="amount" type="number" value="10" placeholder="المبلغ">
-  <button class="bet" id="betBtn" onclick="play()">راهن</button>
-  <div class="history" id="history"></div>
-</div>
+  <div class="grid">
+    <div class="game" onclick="show('aviator')">✈️<br>Aviator</div>
+    <div class="game" onclick="show('bus')">🚌<br>Bus</div>
+    <div class="game" onclick="show('deposit')">💳<br>إيداع</div>
+    <div class="game" onclick="show('withdraw')">🏦<br>سحب</div>
+  </div>
 
-<div id="bus" class="game" style="display:none">
-  <div style="font-size:60px">🚌</div>
-  <div class="multi" id="busMulti">1.00x</div>
-  <input id="busAmount" type="number" value="10">
-  <button class="bet" onclick="playBus()">راهن على الباص</button>
-</div>
+  <div id="authBox">
+    <h3>إنشاء حساب</h3>
+    <input id="name" placeholder="الاسم">
+    <input id="email" type="email" placeholder="Gmail">
+    <input id="pass" type="password" placeholder="كلمة السر">
+    <button onclick="register()">إنشاء حساب وإرسال الكود</button>
+
+    <h3>تسجيل الدخول</h3>
+    <input id="lemail" type="email" placeholder="Gmail">
+    <input id="lpass" type="password" placeholder="كلمة السر">
+    <button onclick="login()">دخول</button>
+  </div>
+
+  <div id="codeBox" class="hidden">
+    <h3>كود التفعيل</h3>
+    <p>دخل الكود ديال 6 أرقام اللي وصلك في Gmail</p>
+    <input id="code" placeholder="123456">
+    <button onclick="verifyCode()">تفعيل الحساب</button>
+  </div>
+
+  <p id="msg"></p>
+</section>
+
+<section id="profile" class="card hidden">
+  <h2>الملف الشخصي</h2>
+  <input id="first" placeholder="الاسم">
+  <input id="last" placeholder="النسب">
+  <input id="nid" placeholder="رقم البطاقة الوطنية">
+  <input id="birth" type="date">
+  <button onclick="saveProfile()">حفظ</button>
+</section>
+
+<section id="settings" class="card hidden">
+  <h2>الإعدادات</h2>
+  <select>
+    <option>الصوت مشتغل</option>
+    <option>الصوت مطفأ</option>
+  </select>
+  <select>
+    <option>العربية</option>
+    <option>Français</option>
+    <option>English</option>
+  </select>
+</section>
+
+<section id="support" class="card hidden">
+  <h2>خدمة العملاء</h2>
+  <textarea id="supText" placeholder="كتب رسالتك"></textarea>
+  <button onclick="sendSupport()">إرسال</button>
+  <div id="supList"></div>
+</section>
+
+<section id="deposit" class="card hidden">
+  <h2>إيداع</h2>
+  <input id="depAmt" type="number" placeholder="المبلغ MAD">
+  <button onclick="changeBal(+depAmt.value)">تأكيد الإيداع</button>
+</section>
+
+<section id="withdraw" class="card hidden">
+  <h2>سحب</h2>
+  <p>التحقق من الهوية مطلوب قبل السحب فقط</p>
+  <input id="wNid" placeholder="رقم البطاقة الوطنية">
+  <input id="wBirth" type="date">
+  <input id="wAmt" type="number" placeholder="المبلغ MAD">
+  <button onclick="withdraw()">طلب السحب</button>
+</section>
+
+<section id="aviator" class="card hidden">
+  <h2>Aviator</h2>
+  <div id="mult" style="font-size:60px">1.00x</div>
+  <input id="bet" type="number" value="10">
+  <button onclick="play('mult', bet)">العب</button>
+  <button onclick="cash(bet)">Cash Out</button>
+</section>
+
+<section id="bus" class="card hidden">
+  <h2>Bus</h2>
+  <div id="busIcon" style="font-size:90px">🚌</div>
+  <div id="busMult" style="font-size:40px">1.00x</div>
+  <input id="busBet" type="number" value="10">
+  <button onclick="play('busMult', busBet)">العب</button>
+  <button onclick="cash(busBet)">Cash Out</button>
+</section>
+
+<section id="dev" class="card hidden">
+  <h2>لوحة المطور</h2>
+  <div id="devList"></div>
+</section>
+
+<div class="age">+18</div>
 
 <script>
-let balance = 1000;
+firebase.initializeApp({
+  apiKey: "AIzaSyCnnPfWMAuURStoR9bK517a24WPGjEhOJc",
+  authDomain: "games-cec8e.firebaseapp.com",
+  projectId: "games-cec8e",
+  storageBucket: "games-cec8e.firebasestorage.app",
+  messagingSenderId: "792960785219",
+  appId: "1:792960785219:web:d6a17806efb4bb3330adf6",
+  measurementId: "G-2MZYYFY5L6"
+});
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+emailjs.init({
+  publicKey: "YOUR_EMAILJS_PUBLIC_KEY"
+});
+
+let pending = null;
+let balance = 0;
+let mult = 1;
+let timer = null;
 let playing = false;
-let current = 1;
-let crash = 0;
-let timer;
 
-function updateBal(){
-  document.getElementById('bal').innerText = balance.toFixed(2);
+function show(id) {
+  document.querySelectorAll("section").forEach(function(section) {
+    section.classList.add("hidden");
+  });
+
+  document.getElementById(id).classList.remove("hidden");
+  menu.classList.remove("open");
+
+  if (id === "support") loadSupport();
+  if (id === "dev") loadDev();
 }
-function show(id,btn){
-  document.getElementById('aviator').style.display = id=='aviator'?'block':'none';
-  document.getElementById('bus').style.display = id=='bus'?'block':'none';
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-}
-function play(){
-  let btn = document.getElementById('betBtn');
-  let amount = parseFloat(document.getElementById('amount').value);
 
-  if(!playing){
-    if(amount > balance) return alert('الرصيد ما كافيش');
-    balance -= amount; updateBal();
-    playing = true; current = 1;
-    crash = (Math.random()*5+1).toFixed(2);
-    btn.innerText = 'اسحب الربح';
-    btn.classList.add('cash');
+async function register() {
+  const activationCode = String(
+    Math.floor(100000 + Math.random() * 900000)
+  );
 
-    timer = setInterval(()=>{
-      current += 0.01;
-      document.getElementById('multi').innerText = current.toFixed(2)+'x';
-      document.getElementById('plane').style.transform =
-        `translate(${current*20}px,-${current*10}px) rotate(-10deg)`;
+  pending = {
+    name: name.value,
+    email: email.value,
+    pass: pass.value,
+    code: activationCode
+  };
 
-      if(current >= crash){
-        clearInterval(timer);
-        playing = false;
-        document.getElementById('multi').innerText = '💥 '+crash+'x';
-        document.getElementById('multi').style.color = '#ff1744';
-        btn.innerText = 'راهن'; btn.classList.remove('cash');
-        addHistory(crash);
-        setTimeout(()=>document.getElementById('multi').style.color='#00e676',1000);
+  try {
+    await emailjs.send(
+      "service_rcptnaq",
+      "template_5r7n2cg",
+      {
+        to_email: pending.email,
+        name: pending.name,
+        code: activationCode,
+        reply_to: pending.email
       }
-    },50);
+    );
 
-  } else {
-    clearInterval(timer);
-    let win = amount * current;
-    balance += win; updateBal();
-    playing = false;
-    alert('ربحتي '+win.toFixed(2)+' MAD');
-    btn.innerText = 'راهن'; btn.classList.remove('cash');
-    addHistory(current.toFixed(2));
+    authBox.classList.add("hidden");
+    codeBox.classList.remove("hidden");
+    msg.textContent = "تصيفط الكود، شوف Gmail وحتى Spam";
+  } catch (error) {
+    msg.textContent = "خطأ: " + (error.text || error.message);
   }
 }
-function addHistory(x){
-  let s=document.createElement('span');
-  s.innerText=x+'x';
-  document.getElementById('history').prepend(s);
+
+async function verifyCode() {
+  if (!pending || code.value.trim() !== pending.code) {
+    alert("الكود غلط");
+    return;
+  }
+
+  const result = await auth.createUserWithEmailAndPassword(
+    pending.email,
+    pending.pass
+  );
+
+  await db.collection("users").doc(result.user.uid).set({
+    name: pending.name,
+    email: pending.email,
+    balance: 0,
+    created: Date.now()
+  });
+
+  alert("تم تفعيل الحساب");
 }
-function playBus(){
-  let amount=parseFloat(document.getElementById('busAmount').value);
-  if(amount>balance) return alert('الرصيد ما كافيش');
-  balance-=amount;
-  let m=(Math.random()*4+1);
-  document.getElementById('busMulti').innerText=m.toFixed(2)+'x';
-  if(m>2){ balance+=amount*m; alert('ربحتي '+(amount*m).toFixed(2)); }
-  else alert('خسرتي');
-  updateBal();
+
+async function login() {
+  try {
+    await auth.signInWithEmailAndPassword(
+      lemail.value,
+      lpass.value
+    );
+    alert("مرحبا");
+  } catch (error) {
+    alert(error.message);
+  }
 }
-updateBal();
+
+auth.onAuthStateChanged(async function(user) {
+  if (!user) return;
+
+  authBox.classList.add("hidden");
+  codeBox.classList.add("hidden");
+
+  const doc = await db.collection("users").doc(user.uid).get();
+
+  if (doc.exists) {
+    balance = doc.data().balance || 0;
+    bal.textContent = balance + " MAD";
+  }
+
+  if (user.email === "1gamesma@gmail.com") {
+    const button = document.createElement("button");
+    button.textContent = "لوحة المطور";
+    button.onclick = function() {
+      show("dev");
+    };
+    menu.appendChild(button);
+  }
+});
+
+async function saveProfile() {
+  const user = auth.currentUser;
+  if (!user) return alert("دخل لحسابك أولا");
+
+  const age = (Date.now() - new Date(birth.value)) / 31557600000;
+  if (age < 18) return alert("+18 فقط");
+
+  await db.collection("users").doc(user.uid).set({
+    first: first.value,
+    last: last.value,
+    nid: nid.value,
+    birth: birth.value
+  }, { merge: true });
+
+  alert("تم الحفظ");
+}
+
+async function changeBal(amount) {
+  const user = auth.currentUser;
+  if (!user) return alert("دخل لحسابك أولا");
+
+  balance += amount;
+  bal.textContent = balance + " MAD";
+
+  await db.collection("users").doc(user.uid).set({
+    balance: balance
+  }, { merge: true });
+}
+
+function withdraw() {
+  const age = (Date.now() - new Date(wBirth.value)) / 31557600000;
+
+  if (!wNid.value || age < 18) {
+    alert("خاص التحقق +18 قبل السحب");
+    return;
+  }
+
+  changeBal(-Math.abs(+wAmt.value));
+  alert("تم إرسال طلب السحب");
+}
+
+async function sendSupport() {
+  const user = auth.currentUser;
+  if (!user) return alert("دخل لحسابك أولا");
+
+  await db.collection("support").add({
+    uid: user.uid,
+    email: user.email,
+    text: supText.value,
+    reply: "",
+    time: Date.now()
+  });
+
+  supText.value = "";
+  loadSupport();
+}
+
+async function loadSupport() {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const result = await db
+    .collection("support")
+    .where("uid", "==", user.uid)
+    .get();
+
+  supList.innerHTML = result.docs.map(function(doc) {
+    return "<p>" + doc.data().text +
+      "<br><b>الرد:</b> " +
+      (doc.data().reply || "كنتسنى الرد") +
+      "</p>";
+  }).join("");
+}
+
+async function loadDev() {
+  const result = await db.collection("support").get();
+
+  devList.innerHTML = result.docs.map(function(doc) {
+    return "<div class='card'>" +
+      doc.data().email + "<br>" +
+      doc.data().text +
+      "<input id='r_" + doc.id + "' placeholder='الرد'>" +
+      "<button onclick=\"reply('" + doc.id + "')\">رد</button>" +
+      "</div>";
+  }).join("");
+}
+
+async function reply(id) {
+  await db.collection("support").doc(id).set({
+    reply: document.getElementById("r_" + id).value
+  }, { merge: true });
+
+  alert("تصيفط الرد");
+}
+
+function play(id, betElement) {
+  changeBal(-Math.abs(+betElement.value));
+
+  mult = 1;
+  playing = true;
+
+  const crash = 1 + Math.random() * 4;
+  const element = document.getElementById(id);
+
+  timer = setInterval(function() {
+    mult += 0.03;
+    element.textContent = mult.toFixed(2) + "x";
+
+    if (mult >= crash) {
+      clearInterval(timer);
+      playing = false;
+      element.textContent = "💥 " + mult.toFixed(2) + "x";
+
+      if (id === "busMult") {
+        busIcon.textContent = "🔥🚌💨";
+      }
+    }
+  }, 100);
+}
+
+function cash(betElement) {
+  if (!playing) return;
+
+  clearInterval(timer);
+  playing = false;
+  changeBal(Math.floor(+betElement.value * mult));
+}
 </script>
+
 </body>
 </html>
