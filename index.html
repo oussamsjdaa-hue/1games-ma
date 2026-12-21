@@ -4276,12 +4276,14 @@ document.addEventListener("click", async function(ev){
   }
 }, true);   
 </script>
-<script type="module">
-import { initializeApp, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+<!-- تحميل مكتبات Firebase المتوافقة (Compat CDN) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 
+<script>
+// إعدادات مشروع Firebase الخاص بك
 const firebaseConfig = {
   apiKey: "AIzaSyCnnPfWMAuURStoR9bK517a24WPGjEhOJc",
   authDomain: "games-cec8e.firebaseapp.com",
@@ -4291,33 +4293,33 @@ const firebaseConfig = {
   appId: "1:792960785219:web:d6a17806efb4bb3330adf6"
 };
 
-let app;
-try { app = getApp(); } catch(e) { app = initializeApp(firebaseConfig); }
-const auth = getAuth(app);
-const db = getFirestore(app);
-const functions = getFunctions(app);
+// تهيئة تطبيق Firebase بشكل متوافق ليعمل مع تطبيق الـ React
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
 
-setPersistence(auth, browserLocalPersistence).catch(function(){});
+const db = firebase.firestore();
+const functions = firebase.functions();
 
-// دالة تحديث الرصيد الآمنة (مربوطة بـ window للوصول العام)
+// دالة تحديث الرصيد الآمنة (مربوطة بـ window للوصول العام من أزرار اللعبة)
 window.secureUpdateBalance = async function(amount) {
-  const updateBalanceFn = httpsCallable(functions, "updatePlayerBalance");
+  const updateBalanceFn = functions.httpsCallable("updatePlayerBalance");
   try {
     const result = await updateBalanceFn({ amount });
     if (result.data.success) {
       alert("تم تحديث الرصيد بنجاح!");
-      location.reload(); 
+      location.reload(); // لتحديث الرصيد في الواجهة
     }
   } catch (error) {
     alert("خطأ في العملية المالية: " + error.message);
   }
 };
 
-// دالة حفظ توثيق السن في Firestore
+// دالة حفظ توثيق السن (+18) في Firestore
 window.saveAgeVerification = async function(userId, birthDate) {
-  const userRef = doc(db, "users", userId);
+  const userRef = db.collection("users").doc(userId);
   try {
-    await updateDoc(userRef, {
+    await userRef.update({
       ageVerified: true,
       ageBirthDate: birthDate,
       ageVerifiedAt: new Date().toISOString()
@@ -4328,9 +4330,6 @@ window.saveAgeVerification = async function(userId, birthDate) {
     alert("تعذر حفظ التوثيق: " + error.message);
   }
 };
-
-// (يمكنك ترك باقي كود الـ Click Interceptors والتحقق من الحقول كما هو بالأسفل)
 </script>
-
 </body>
 </html>
