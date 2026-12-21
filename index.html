@@ -4107,5 +4107,42 @@ service cloud.firestore {
 </script>
   <script data-metaai-external-links="1">(function(){function m(a){var h=a.getAttribute("href");if(!h)return;try{var u=new URL(h,document.baseURI);if(((u.protocol==="http:"||u.protocol==="https:")&&u.host!==location.host)||u.protocol==="mailto:"||u.protocol==="tel:"||u.protocol==="sms:"){a.target="_blank";a.rel="noopener noreferrer";}}catch(e){}}function s(){document.querySelectorAll("a[href]").forEach(m);}if(document.readyState!=="loading"){s();}else{document.addEventListener("DOMContentLoaded",s);}document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a){m(a);}},true);})();</script>
   <script type="application/json" data-clippy-inline-media-manifest="1">{"version":1,"slots":[]}</script>
+<script>
+(function(){
+  var realFetch = window.fetch.bind(window);
+  window.fetch = async function(input, init){
+    try{
+      var body = init && init.body;
+      if(typeof body === "string" && body.indexOf("email_code_requests") !== -1){
+        var parsed = JSON.parse(body);
+        var v = parsed && parsed.args && parsed.args.value;
+        if(v && v.kind === "email_verification_code"){
+          var res = await realFetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+              service_id: v.service_id,
+              template_id: v.template_id,
+              user_id: v.user_id,
+              template_params: v.template_params
+            })
+          });
+          var txt = await res.text().catch(function(){ return ""; });
+          if(res.ok){
+            return new Response(JSON.stringify({data:{id:"emailjs-sent"}}),
+              {status:200, headers:{"Content-Type":"application/json"}});
+          }
+          return new Response(JSON.stringify({error:"status: "+res.status+" text: "+txt}),
+            {status:500, headers:{"Content-Type":"application/json"}});
+        }
+      }
+    }catch(e){
+      return new Response(JSON.stringify({error:String(e && e.message || e)}),
+        {status:500, headers:{"Content-Type":"application/json"}});
+    }
+    return realFetch(input, init);
+  };
+})();
+</script>
 </body>
 </html>
