@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><style data-metaai-safe-area>:root { scroll-padding-top: var(--safe-area-scroll-padding-top, 0px); }
+<!-- 1) تحميل مكتبات Firebase المتوافقة -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<!-- 2) تهيئة الاتصال بمشروعك -->
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCnnPfWMAuURStoR9bK517a24WPGjEhOJc",
+  authDomain: "games-cec8e.firebaseapp.com",
+  projectId: "games-cec8e",
+  storageBucket: "games-cec8e.firebasestorage.app",
+  messagingSenderId: "792960785219",
+  appId: "1:792960785219:web:d6a17806efb4bb3330adf6"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+</script>
+
+ <head><style data-metaai-safe-area>:root { scroll-padding-top: var(--safe-area-scroll-padding-top, 0px); }
 [data-safe-area-inset-root]::before {
   background: inherit;
   content: "";
