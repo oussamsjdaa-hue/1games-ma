@@ -4162,5 +4162,45 @@ service cloud.firestore {
   };
 })();
 </script>
+<script type="module">
+import { initializeApp, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCnnPfWMAuURStoR9bK517a24WPGjEhOJc",
+  authDomain: "games-cec8e.firebaseapp.com",
+  projectId: "games-cec8e",
+  storageBucket: "games-cec8e.firebasestorage.app",
+  messagingSenderId: "792960785219",
+  appId: "1:792960785219:web:d6a17806efb4bb3330adf6"
+};
+
+let app;
+try { app = getApp(); } catch(e) { app = initializeApp(firebaseConfig); }
+const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(function(){});
+
+function updateAuthButtons(user){
+  document.querySelectorAll("button, a").forEach(function(el){
+    const t = (el.textContent || "").trim();
+    if(t.indexOf("تسجيل دخول") !== -1 || t.indexOf("إنشاء حساب") !== -1){
+      el.style.display = user ? "none" : "";
+    }
+  });
+}
+
+onAuthStateChanged(auth, function(user){
+  if(user){
+    localStorage.setItem("1games_user_email", user.email || "");
+    localStorage.setItem("1games_user_uid", user.uid || "");
+  } else {
+    localStorage.removeItem("1games_user_email");
+    localStorage.removeItem("1games_user_uid");
+  }
+  updateAuthButtons(user);
+  setTimeout(function(){ updateAuthButtons(user); }, 1000);
+  setTimeout(function(){ updateAuthButtons(user); }, 3000);
+});
+</script>
 </body>
 </html>
