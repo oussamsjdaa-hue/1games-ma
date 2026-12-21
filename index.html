@@ -4202,5 +4202,79 @@ onAuthStateChanged(auth, function(user){
   setTimeout(function(){ updateAuthButtons(user); }, 3000);
 });
 </script>
+<script type="module">
+import { initializeApp, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCnnPfWMAuURStoR9bK517a24WPGjEhOJc",
+  authDomain: "games-cec8e.firebaseapp.com",
+  projectId: "games-cec8e",
+  storageBucket: "games-cec8e.firebasestorage.app",
+  messagingSenderId: "792960785219",
+  appId: "1:792960785219:web:d6a17806efb4bb3330adf6"
+};
+let app;
+try { app = getApp(); } catch(e) { app = initializeApp(firebaseConfig); }
+const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(function(){});
+
+function visible(el){ return el && el.offsetParent !== null; }
+function findInputs(btn){
+  let box = btn;
+  for(let i=0;i<8 && box;i++){
+    const email = box.querySelector && box.querySelector('input[type="email"]');
+    const pass = box.querySelector && box.querySelector('input[type="password"]');
+    if(visible(email) && visible(pass)) return {box:box, email:email, pass:pass};
+    box = box.parentElement;
+  }
+  return null;
+}
+
+document.addEventListener("click", async function(ev){
+  const btn = ev.target.closest("button");
+  if(!btn || btn.dataset.fbDone) return;
+  const found = findInputs(btn);
+  if(!found) return;
+  const email = found.email.value.trim();
+  const pass = found.pass.value;
+  if(!email || !pass) return;
+  const boxText = found.box.textContent || "";
+  const isSignup = boxText.indexOf("إنشاء حساب") !== -1 && boxText.indexOf("لديك حساب") === -1 ? true :
+                   (document.body.textContent.indexOf("تفعيل الحساب") !== -1 ? true : null);
+  ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+  try{
+    if(isSignup){
+      await createUserWithEmailAndPassword(auth, email, pass);
+      localStorage.setItem("1games_user_email", email);
+      btn.dataset.fbDone = "1";
+      btn.click();
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+      localStorage.setItem("1games_user_email", email);
+      alert("تم تسجيل الدخول بنجاح");
+      location.reload();
+    }
+  }catch(err){
+    const code = err && err.code || "";
+    if(code.indexOf("email-already-in-use") !== -1){
+      try{
+        await signInWithEmailAndPassword(auth, email, pass);
+        localStorage.setItem("1games_user_email", email);
+        alert("هاد الحساب موجود أصلاً، تم تسجيل الدخول");
+        location.reload();
+      }catch(e2){ alert("هاد الإيميل مسجل أصلاً، ولكن كلمة السر غلاطة"); }
+    }
+    else if(code.indexOf("invalid-credential") !== -1 || code.indexOf("wrong-password") !== -1 || code.indexOf("user-not-found") !== -1)
+      alert("الإيميل ولا كلمة السر غلاطين، ولا الحساب ما مصاوبش بهاد الإيميل");
+    else if(code.indexOf("weak-password") !== -1)
+      alert("كلمة السر قصيرة، خاصها 6 حروف على الأقل");
+    else if(code.indexOf("invalid-email") !== -1)
+      alert("الإيميل مكتوب غلط");
+    else
+      alert("وقع خطأ: " + code);
+  }
+}, true);
+</script>
 </body>
 </html>
